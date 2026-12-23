@@ -203,9 +203,12 @@ body{overflow-x:hidden;font-size:17.08px;letter-spacing:-.02em}
       _template:"table",_captcha:"false"
     };
     fetch(EP,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(payload)})
-      .then(function(r){return r.json();})
+      .then(function(r){return r.json().catch(function(){return null;}).then(function(res){
+        if(!r.ok||!res||String(res.success)!=="true")throw new Error("Form not delivered");
+        return res;
+      });})
       .then(function(res){n.dataset.state="";n.textContent="Thanks, your request has been sent. We will be in touch soon.";f.reset();if(b)b.disabled=false;})
-      .catch(function(err){n.dataset.state="error";n.textContent="Something went wrong. Please email hello@theplaylistemc.com directly.";if(b)b.disabled=false;});
+      .catch(function(err){n.dataset.state="error";n.textContent="Sorry, your request did not send. Please try again or email hello@theplaylistemc.com directly.";if(b)b.disabled=false;});
   });
 })();
 </script>
